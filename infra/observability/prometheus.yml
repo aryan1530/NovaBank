@@ -13,3 +13,8 @@ scrape_configs:
           - fraud-service:8086
           - notification-service:8087
           - api-gateway:8080
+  - job_name: ml-fraud
+    metrics_path: /prometheus
+    static_configs:
+      - targets:
+          - ml-fraud:8090

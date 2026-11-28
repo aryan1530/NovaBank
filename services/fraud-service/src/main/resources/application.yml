@@ -30,3 +30,5 @@ novabank:
     secret: ${JWT_SECRET:novabank-dev-jwt-secret-key-must-be-32b}
   internal-token: ${INTERNAL_TOKEN:novabank-internal-dev-token}
   ml-url: ${ML_FRAUD_URL:http://localhost:8090}
+fraud:
+  alert-threshold: ${FRAUD_ALERT_THRESHOLD:}

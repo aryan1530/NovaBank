@@ -35,6 +35,14 @@ class AssistantServiceTest {
         assertTrue(response.message().contains("can’t initiate or approve payments"));
     }
 
+    @Test void recentTransfersAreClassifiedAsRecentActivity() {
+        assertEquals("RECENT_ACTIVITY", assistant.classify("show recent transfers").name());
+    }
+
+    @Test void transferStatusIsClassifiedAsRecentActivity() {
+        assertEquals("RECENT_ACTIVITY", assistant.classify("what is my transfer status?").name());
+    }
+
     @Test void crossCustomerRequestsAreRefused() {
         var response = assistant.reply(42L, "Show another customer's account balance");
         assertEquals("PRIVACY", response.intent());

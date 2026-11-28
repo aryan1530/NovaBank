@@ -21,7 +21,7 @@ public class ScheduledPaymentRunner {
         for (ScheduledPayment payment : scheduled.findByStatusAndRunAtLessThanEqual("PENDING", Instant.now())) {
             TransferService.TransferView result = transfers.transfer(payment.getUserId(), "sched-" + payment.getId(),
                     new TransferService.TransferRequest(payment.getDebitAccountId(), payment.getCreditAccountId(),
-                            payment.getAmount(), payment.getChannel(), "Scheduled"));
+                            payment.getAmount(), payment.getChannel(), "Scheduled", false));
             payment.setStatus("COMPLETED".equals(result.status()) ? "EXECUTED" : "HELD_FRAUD");
             scheduled.save(payment);
             if ("EXECUTED".equals(payment.getStatus())) executed++;

@@ -21,34 +21,42 @@ public class FraudController {
     private final FraudAlertRepository repo;
     private final RestClient rest = RestClient.create();
     private final String mlUrl;
+    private final String configuredAlertThreshold;
 
-    public FraudController(FraudAlertRepository repo, @Value("${novabank.ml-url}") String mlUrl) {
+    public FraudController(FraudAlertRepository repo, @Value("${novabank.ml-url}") String mlUrl,
+                           @Value("${fraud.alert-threshold:}") String configuredAlertThreshold) {
         this.repo = repo;
         this.mlUrl = mlUrl;
+        this.configuredAlertThreshold = configuredAlertThreshold;
     }
 
     @PostMapping("/internal/score")
     public Map<String, Object> score(@RequestBody Map<String, Object> features) {
-        try {
-            Map<?, ?> ml = rest.post().uri(mlUrl + "/predict")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(features)
-                    .retrieve()
-                    .body(Map.class);
-            BigDecimal score = new BigDecimal(String.valueOf(ml.get("score")));
-            String reasons = String.valueOf(ml.containsKey("reasons") ? ml.get("reasons") : "model");
-            if (score.compareTo(new BigDecimal("0.5")) >= 0) {
-                FraudAlert a = new FraudAlert();
-                a.setUserId(features.get("userId") == null ? null : Long.valueOf(features.get("userId").toString()));
-                a.setScore(score);
-                a.setReasons(reasons);
-                a.setStatus(score.compareTo(new BigDecimal("0.85")) >= 0 ? "OPEN" : "WATCH");
-                repo.save(a);
-            }
-            return Map.of("score", score, "reasons", reasons);
-        } catch (Exception ex) {
-            return Map.of("score", new BigDecimal("0.20"), "reasons", "ml_unavailable_heuristic");
+        Map<?, ?> ml = rest.post().uri(mlUrl + "/predict")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(features)
+                .retrieve()
+                .body(Map.class);
+        if (ml == null || ml.get("score") == null) {
+            throw new IllegalStateException("Fraud model returned no score");
         }
+        BigDecimal score = new BigDecimal(String.valueOf(ml.get("score")));
+        if (ml.get("threshold") == null) {
+            throw new IllegalStateException("Fraud model returned no validated threshold");
+        }
+        BigDecimal modelThreshold = new BigDecimal(String.valueOf(ml.get("threshold")));
+        BigDecimal threshold = configuredAlertThreshold.isBlank()
+                ? modelThreshold : new BigDecimal(configuredAlertThreshold);
+        String reasons = String.valueOf(ml.containsKey("reasons") ? ml.get("reasons") : "model");
+        if (score.compareTo(threshold) >= 0) {
+            FraudAlert a = new FraudAlert();
+            a.setUserId(features.get("userId") == null ? null : Long.valueOf(features.get("userId").toString()));
+            a.setScore(score);
+            a.setReasons(reasons);
+            a.setStatus("OPEN");
+            repo.save(a);
+        }
+        return Map.of("score", score, "threshold", threshold, "reasons", reasons);
     }
 
     @GetMapping("/api/v1/fraud/alerts")

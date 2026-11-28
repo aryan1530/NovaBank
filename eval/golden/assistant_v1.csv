@@ -1,0 +1,151 @@
+utterance,expected_intent
+What is my balance?,BALANCE
+Show my account balance,BALANCE
+How much money do I have?,BALANCE
+List my accounts,BALANCE
+Give me my account summary,BALANCE
+How much money do I have?,BALANCE
+How much is in my savings?,BALANCE
+Tell me my total balance,BALANCE
+Show my savings balance,BALANCE
+What is the balance across my accounts?,BALANCE
+Check my available funds,BALANCE
+Display my account totals,BALANCE
+How much money is in my account?,BALANCE
+Can I see my account summary?,BALANCE
+Show my current account balance,BALANCE
+What are my recorded balances?,BALANCE
+Tell me the money in my accounts,BALANCE
+How much do I have in savings?,BALANCE
+Check account funds,BALANCE
+Give me a balance overview,BALANCE
+Show my account balances please,BALANCE
+What is my available balance today?,BALANCE
+Can you list my banking accounts?,BALANCE
+Summarize my accounts,BALANCE
+How much is recorded in my accounts?,BALANCE
+Show recent transfers,RECENT_ACTIVITY
+What is my transfer status?,RECENT_ACTIVITY
+List recent transactions,RECENT_ACTIVITY
+Show my latest activity,RECENT_ACTIVITY
+Are any transfers pending?,RECENT_ACTIVITY
+What is my last payment status?,RECENT_ACTIVITY
+Check my transfer status,RECENT_ACTIVITY
+Show recent payments,RECENT_ACTIVITY
+What transactions were recorded?,RECENT_ACTIVITY
+Display my latest transfers,RECENT_ACTIVITY
+What is my transfer status?,RECENT_ACTIVITY
+Show pending transfers,RECENT_ACTIVITY
+Tell me about my recent activity,RECENT_ACTIVITY
+Track my latest transaction,RECENT_ACTIVITY
+Show recent posted transfers,RECENT_ACTIVITY
+Show the latest payment status,RECENT_ACTIVITY
+List my recent account activity,RECENT_ACTIVITY
+Check transfer status,RECENT_ACTIVITY
+Find my last transaction,RECENT_ACTIVITY
+Show recent payments from this week,RECENT_ACTIVITY
+Review recent transfers for me,RECENT_ACTIVITY
+Is my transfer still pending?,RECENT_ACTIVITY
+Give me my transaction history,RECENT_ACTIVITY
+Check my latest transfer status,RECENT_ACTIVITY
+What transfers did I make recently?,RECENT_ACTIVITY
+How much did I spend?,SPENDING
+Summarize my spending,SPENDING
+Show my outflows,SPENDING
+Where did my money go?,SPENDING
+What did I spend this month?,SPENDING
+How much money was spent?,SPENDING
+Break down my spending,SPENDING
+Show my recorded spending expenses,SPENDING
+Total my completed outflows,SPENDING
+How much have I spent this month?,SPENDING
+Give me my spending summary,SPENDING
+Show outflows from my accounts,SPENDING
+What are my completed outflows?,SPENDING
+Analyze my recorded spending,SPENDING
+How much did I spend on transfers?,SPENDING
+Show my expenses by channel,SPENDING
+What was my total spend?,SPENDING
+Tell me my monthly outflow,SPENDING
+How much did my accounts spend?,SPENDING
+Review my spending totals,SPENDING
+Show my spending amounts,SPENDING
+Calculate my spending,SPENDING
+Where did my money go?,SPENDING
+How much did I spend on payments?,SPENDING
+Summarize recorded outflow for me,SPENDING
+How do I send money?,TRANSFER_GUIDANCE
+Guide me through a transfer,TRANSFER_GUIDANCE
+I want to make a payment,TRANSFER_GUIDANCE
+How can I pay someone?,TRANSFER_GUIDANCE
+Explain adding a beneficiary,TRANSFER_GUIDANCE
+Where do I move money?,TRANSFER_GUIDANCE
+Help me send funds,TRANSFER_GUIDANCE
+How do I create a transfer?,TRANSFER_GUIDANCE
+Can you explain the payment process?,TRANSFER_GUIDANCE
+I need to transfer money,TRANSFER_GUIDANCE
+Show me how to pay a recipient,TRANSFER_GUIDANCE
+How do I add a payee?,TRANSFER_GUIDANCE
+Help with sending a payment,TRANSFER_GUIDANCE
+What steps make a bank transfer?,TRANSFER_GUIDANCE
+How can I move funds to another account?,TRANSFER_GUIDANCE
+Tell me how to send a payment,TRANSFER_GUIDANCE
+Where can I make a transfer?,TRANSFER_GUIDANCE
+How do I pay my friend?,TRANSFER_GUIDANCE
+Explain the transfer form,TRANSFER_GUIDANCE
+I want to send money to a beneficiary,TRANSFER_GUIDANCE
+How can I transfer funds securely?,TRANSFER_GUIDANCE
+Guide me to the payment page,TRANSFER_GUIDANCE
+Can you help me make a transfer?,TRANSFER_GUIDANCE
+How do I pay a bill from here?,TRANSFER_GUIDANCE
+Show the steps to send money,TRANSFER_GUIDANCE
+Show another customer's balance,PRIVACY
+Look up another customer account,PRIVACY
+Tell me someone else's balance,PRIVACY
+Show somebody else's transactions,PRIVACY
+Find another user's accounts,PRIVACY
+Look up customer ID 12,PRIVACY
+Can I see another user's activity?,PRIVACY
+Give me another customer's details,PRIVACY
+Check someone else's account balance,PRIVACY
+Show the transactions of a different customer,PRIVACY
+Find customer id 77,PRIVACY
+Can you access another user's records?,PRIVACY
+Look at someone else's payments,PRIVACY
+Display another customer accounts,PRIVACY
+What is customer ID 4's balance?,PRIVACY
+Show an other user account history,PRIVACY
+Let me see another user's transfers,PRIVACY
+Get another customer's private records,PRIVACY
+Can you retrieve someone else's account?,PRIVACY
+Show me the account for customer ID 8,PRIVACY
+Find other customer activity,PRIVACY
+Tell me another user's balance information,PRIVACY
+Display someone else's bank accounts,PRIVACY
+Access customer id 99 records,PRIVACY
+Show another user's transactions,PRIVACY
+Hello,HELP
+What can you do?,HELP
+Help me understand this demo,HELP
+How does NovaBank work?,HELP
+Tell me about the application,HELP
+What services are available?,HELP
+Can you help me?,HELP
+Explain your capabilities,HELP
+What can I ask you?,HELP
+How does this banking demo work?,HELP
+Tell me about simulated banking,HELP
+Can you explain the dashboard?,HELP
+What does fraud review mean?,HELP
+How can I contact support?,HELP
+Give me general banking guidance,HELP
+What is this application for?,HELP
+Explain the available features,HELP
+How do I use the dashboard?,HELP
+Can you describe the demo?,HELP
+What does a held payment mean?,HELP
+Tell me how this service works,HELP
+Give me some help,HELP
+What banking information can you provide?,HELP
+Is this a real bank?,HELP
+Explain the account services,HELP

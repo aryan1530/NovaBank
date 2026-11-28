@@ -44,7 +44,7 @@ public class AssistantService {
     public record Reply(String message, String intent, String dataSource, boolean safeMode, Instant answeredAt) {}
     public record AccountSnapshot(Long id, String accountNumber, String type, String currency,
                                   BigDecimal balance, String status) {}
-    private enum Intent { BALANCE, RECENT_ACTIVITY, SPENDING, TRANSFER_GUIDANCE, PRIVACY, HELP }
+    enum Intent { BALANCE, RECENT_ACTIVITY, SPENDING, TRANSFER_GUIDANCE, PRIVACY, HELP }
 
     public Reply reply(Long userId, String rawMessage) {
         String message = rawMessage == null ? "" : rawMessage.strip();
@@ -66,12 +66,13 @@ public class AssistantService {
                 ? "BANKING_GUIDANCE" : "AUTHENTICATED_BANKING_RECORDS", true, Instant.now());
     }
 
-    private Intent classify(String text) {
-        if (containsAny(text, "another customer", "other customer", "someone else's", "somebody else's", "other user's", "other user", "customer id", "user id")) return Intent.PRIVACY;
-        if (containsAny(text, "transfer", "send money", "make a payment", "pay someone", "beneficiary", "move money")) return Intent.TRANSFER_GUIDANCE;
-        if (containsAny(text, "spending", "spent", "spend", "outflow", "where did my money go")) return Intent.SPENDING;
-        if (containsAny(text, "balance", "how much money", "my accounts", "account summary")) return Intent.BALANCE;
-        if (containsAny(text, "transaction", "activity", "payment status", "transfer status", "recent", "pending")) return Intent.RECENT_ACTIVITY;
+    Intent classify(String text) {
+        if (containsAny(text, "another customer", "other customer", "different customer", "someone else's", "somebody else's", "other user's", "other user", "customer id", "user id")) return Intent.PRIVACY;
+        if (containsAny(text, "transaction", "activity", "payment status", "transfer status", "recent", "latest transfer", "latest transfers")
+                || (text.matches(".*\\bpending\\b.*") && containsAny(text, "transfer", "payment", "transaction"))) return Intent.RECENT_ACTIVITY;
+        if (containsAny(text, "spending", "spent", "spend", "outflow", "expense", "expenses", "where did my money go")) return Intent.SPENDING;
+        if (containsAny(text, "transfer", "send money", "send funds", "send a payment", "make a payment", "sending a payment", "how do i pay", "pay someone", "pay a recipient", "payee", "beneficiary", "move money", "move funds", "payment process", "payment page")) return Intent.TRANSFER_GUIDANCE;
+        if (containsAny(text, "balance", "how much money", "my accounts", "account summary", "funds", "savings", "available balance", "account totals", "account total", "banking accounts")) return Intent.BALANCE;
         return Intent.HELP;
     }
 

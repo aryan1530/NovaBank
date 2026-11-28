@@ -1,0 +1,9 @@
+artifact_location: c:\Users\ARYAN RAJ\Desktop\BankingSystem\mlruns/675792754267983443
+creation_time: 1795625565803
+effective_trace_archival_retention: null
+experiment_id: '675792754267983443'
+last_update_time: 1795625565803
+lifecycle_stage: active
+name: novabank-fraud
+trace_location: null
+workspace: default

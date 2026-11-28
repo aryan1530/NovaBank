@@ -1,10 +1,10 @@
 # NovaBank: Enterprise Banking Transaction Processing
 
-Portfolio-grade simulated banking platform built with Java 21, Spring Boot 3.4, PostgreSQL, Kafka, Redis, Angular 21 and FastAPI/XGBoost. All NEFT, IMPS, RTGS, UPI and internal transfers are simulations. No external payment rail is called.
+Portfolio-grade simulated banking platform built with Java 25, Spring Boot 3.4, PostgreSQL, Kafka, Redis, Angular 21 and FastAPI/XGBoost. All NEFT, IMPS, RTGS, UPI and internal transfers are simulations. No external payment rail is called.
 
 ## Local environment
 
-Supported baseline: Windows 10/11 PowerShell, JDK 21, Maven 3.9+, Node 22.12+ or 24+, npm 10+, Python 3.11, Docker Desktop with Compose v2, and optionally kubectl/k6. Install the missing command-line tools with `winget install EclipseAdoptium.Temurin.21.JDK`, `winget install Apache.Maven`, `winget install OpenJS.NodeJS.LTS`, `winget install Python.Python.3.11`, and `winget install Docker.DockerDesktop`. The checked environment had Node 24.14.1, npm 11.11.0, Python 3.11.9, Docker 29.6.2 and kubectl 1.36.1; JDK 21.0.12 was installed but not on PATH, Maven was absent, and Docker Desktop's Linux engine was not running.
+Supported baseline: Windows 10/11 PowerShell, JDK 25, Maven 3.9+, Node 22.12+ or 24+, npm 10+, Python 3.11, Docker Desktop with Compose v2, and optionally kubectl/k6. Install the missing command-line tools with `winget install EclipseAdoptium.Temurin.25.JDK`, `winget install Apache.Maven`, `winget install OpenJS.NodeJS.LTS`, `winget install Python.Python.3.11`, and `winget install Docker.DockerDesktop`.
 
 ## Run locally (PowerShell)
 
@@ -46,7 +46,19 @@ python ml-fraud/train.py
 uvicorn ml-fraud.app:app --host 127.0.0.1 --port 8090
 ```
 
-`train.py` writes model and computed evaluation metrics under `ml-fraud/models/`; that directory is git-ignored. The measured synthetic-data metrics from this run are summarized in [`docs/fraud-model-evaluation.md`](docs/fraud-model-evaluation.md). Training data is synthetic and suitable only for a demonstration, not real fraud decisions.
+`train.py` trains five seeded XGBoost models, calibrates each with isotonic regression on validation data, and writes the deployed ensemble artifacts under `ml-fraud/models/`. `eval/report.json` and `eval/report.md` contain the validation-cost-selected threshold, held-out metrics, bootstrap interval, baselines, and slices. Training data is synthetic and suitable only for a demonstration, not real fraud decisions. MLflow logs seed, config, Git SHA, metrics, and model artifacts when installed from `ml-fraud/requirements.txt`.
+
+Latest recorded local evaluation on the supplied synthetic `transactions.csv` (10,000 rows; chronological 60/20/20; five seeds):
+
+| Metric | Result | Notes |
+|---|---:|---|
+| PR-AUC | 0.839798 | Test-set five-model ensemble; bootstrap 95% CI 0.763268–0.898373 |
+| Recall at 5% FPR | 0.907692 | Empirical held-out operating point |
+| Value-weighted recall | 0.967973 | Fraud amount captured / total fraud amount |
+| Brier score | 0.010983 | Isotonic calibrated probabilities |
+| ECE | 0.007365 | 10 equal-width bins |
+
+These are measured demo-data results, not claims about real fraud. The CI gate checks that PR-AUC is no worse than the prior-only dummy baseline. See [`eval/README.md`](eval/README.md) for fixture scope and [`docs/fraud-model-evaluation.md`](docs/fraud-model-evaluation.md) for the evaluation method and limits.
 
 ## Services and API
 
@@ -92,11 +104,37 @@ docker compose config --quiet
 docker compose up --build
 ```
 
-Run the Python metrics command above. k6 smoke load (after login, set a valid token): `$env:ACCESS_TOKEN='<token>'; k6 run k6/transfers.js`. This script exercises authenticated account listing only and does not create financial load. Prometheus is exposed on 9090 and Grafana on 3000 under the `obs` profile. Spring actuator Prometheus endpoints are exposed at `/actuator/prometheus`.
+Run model evaluation and tests with `python eval/run_eval.py` and `python -m pytest --cov=app --cov=train --cov=run_eval`. MLflow's local UI is `mlflow ui --backend-store-uri .\mlruns`. Build and start the full stack with `docker compose up --build`; the MLflow run store persists in the `mlruns` volume.
+
+### k6 scenarios
+
+Use dedicated funded test accounts; every transfer uses a unique idempotency key. These profiles are configured in the scripts, but results are only recorded after running them against a live local stack:
+
+| Scenario | Load | Gate | Result |
+|---|---:|---|---|
+| `k6/transfers.js` | Ramp 50–200 VUs | p95 < 1,500 ms; errors < 1% | Not run in this environment; needs a valid token and funded test accounts |
+| `k6/predict.js` | Ramp 50–200 VUs | p95 < 250 ms; errors < 1% | Not run in this environment |
+| Transfer with ML unavailable | Ramp 50–200 VUs | All accepted responses route to REVIEW/HELD_FRAUD | Not run in this environment |
+
+PowerShell commands (set the token and test account IDs first):
+
+```powershell
+$env:ACCESS_TOKEN = '<test access token>'
+$env:DEBIT_ACCOUNT_ID = '<funded test account id>'
+$env:CREDIT_ACCOUNT_ID = '<second test account id>'
+k6 run k6/transfers.js
+k6 run k6/predict.js
+docker compose stop ml-fraud
+$env:ML_DOWN = 'true'
+k6 run k6/transfers.js
+docker compose start ml-fraud
+```
+
+Summary JSON is written to `k6-transfer-summary.json` or `k6-predict-summary.json`. Prometheus is exposed on 9090 and Grafana on 3000 under the `obs` profile. Java metrics are at `/actuator/prometheus`; fraud prediction histograms and fallback counts are at `http://localhost:8090/prometheus`.
 
 ## Repository map
 
-`services/` contains independently packaged Spring services; `libs/common/` holds shared money, JWT and API utilities; `frontend/` contains Angular UI; `ml-fraud/` contains training and inference; `infra/` contains Compose, database bootstrap, container, monitoring and Kubernetes configuration; `k6/` contains a smoke script; `.github/workflows/ci.yml` runs Maven, Angular and model training CI.
+`services/` contains independently packaged Spring services; `libs/common/` holds shared money, JWT and API utilities; `frontend/` contains Angular UI; `ml-fraud/` contains training and inference; `eval/` contains reproducible golden sets, evaluator, and generated reports; `infra/` contains Compose, database bootstrap, containers, monitoring, and Kubernetes configuration; `k6/` contains transfer and prediction load scripts; `.github/workflows/ci.yml` runs Maven, Angular, model evaluation, coverage, scans, and Docker builds.
 
 ## Kubernetes
 
@@ -107,8 +145,8 @@ Compose is the supported complete local environment. Kubernetes deployment prere
 Never use the demo credentials or Compose defaults outside a private local environment. Supply strong secrets through a secret manager, terminate TLS at the ingress, restrict service-to-service network access, rotate credentials, back up PostgreSQL, and alert on failed/retried outbox events and reconciliation differences. Refresh tokens are rotated and stored hashed. Payment channels are simulated and no payment-rail credentials are present.
 
 
-## Nova AI and customer analytics
+## Nova Assistant and customer analytics
 
-The dashboard now includes a connected six-month outflow chart derived from the signed-in customer's transfer feed and a Nova AI chat screen. The assistant endpoint is documented in [`docs/assistant.md`](docs/assistant.md) and [`docs/assistant-openapi.yaml`](docs/assistant-openapi.yaml). It is an authenticated, deterministic allow-list assistant rather than a generative LLM: it can summarize only the caller's recorded balances, transfer activity and completed outflows; it will not initiate a payment. Redis limits the assistant to 20 requests per customer per minute. Audit records store the intent and a SHA-256 prompt hash, not raw chat text. No third-party model receives customer data. Account access for the assistant uses a token-protected internal account-service endpoint.
+The dashboard includes a six-month outflow chart derived from the signed-in customer's transfer feed and an authenticated, deterministic assistant. It is not an LLM: it can summarize only the caller's recorded balances, transfer activity and completed outflows; it will not initiate a payment. Redis limits the assistant to 20 requests per customer per minute. Audit records store the intent and a SHA-256 prompt hash, not raw chat text. No third-party model receives customer data. Account access for the assistant uses a token-protected internal account-service endpoint. API routes are listed in [`docs/openapi.yaml`](docs/openapi.yaml).
 
-Verification in this environment: the full Java 21 reactor passed with `mvn -DskipITs -DforkCount=0 clean verify`; eight unit tests passed across money and transaction services. The identity Testcontainers integration test was skipped because Docker is unavailable. The Angular production bundle passed with `node frontend/node_modules/@angular/cli/bin/ng.js build --progress=false`; all three fraud model unit tests passed after training/loading the local model. Docker Compose configuration validates, but the Docker engine is unavailable here, so service startup and end-to-end flows remain unverified. A workspace-local Maven cache was used because this process cannot write to the global `.m2` cache; the temporary cache was removed after verification.
+Java 25 verification: `mvn --batch-mode -q clean test-compile` compiled all reactor modules and their tests, and `mvn --batch-mode clean test` passed all 8 unit tests. Integration tests requiring Docker were not run by the `test` phase.

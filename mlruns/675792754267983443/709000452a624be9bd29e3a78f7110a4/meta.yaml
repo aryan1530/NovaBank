@@ -1,0 +1,14 @@
+artifact_uri: c:\Users\ARYAN RAJ\Desktop\BankingSystem\mlruns/675792754267983443/709000452a624be9bd29e3a78f7110a4/artifacts
+end_time: 1795625568296
+entry_point_name: ''
+experiment_id: '675792754267983443'
+lifecycle_stage: active
+run_id: 709000452a624be9bd29e3a78f7110a4
+run_name: seed-101
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1795625568180
+status: 3
+tags: []
+user_id: ARYAN RAJ

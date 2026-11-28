@@ -63,10 +63,15 @@ services:
     profiles: ["obs"]
 
   ml-fraud:
-    build: ./ml-fraud
+    build:
+      context: .
+      dockerfile: ml-fraud/Dockerfile
     ports: ["8090:8090"]
     environment:
       PORT: 8090
+      MLFLOW_TRACKING_URI: file:/app/mlruns
+    volumes:
+      - mlruns:/app/mlruns
 
   identity-service:
     build:
@@ -143,6 +148,8 @@ services:
       ACCOUNT_SERVICE_URL: http://account-service:8083
       LEDGER_SERVICE_URL: http://ledger-service:8085
       FRAUD_SERVICE_URL: http://fraud-service:8086
+      FRAUD_HOLD_THRESHOLD: ${FRAUD_HOLD_THRESHOLD:-0.85}
+      FRAUD_FAIL_CLOSED_AMOUNT_CAP: ${FRAUD_FAIL_CLOSED_AMOUNT_CAP:-100000}
       KAFKA_BROKERS: kafka:9092
       REDIS_HOST: redis
     ports: ["8084:8084"]
@@ -189,6 +196,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-novabank-dev-jwt-secret-key-must-be-32b}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:-novabank-internal-dev-token}
       ML_FRAUD_URL: http://ml-fraud:8090
+      FRAUD_ALERT_THRESHOLD: ${FRAUD_ALERT_THRESHOLD:-}
       KAFKA_BROKERS: kafka:9092
     ports: ["8086:8086"]
     depends_on: [postgres, ml-fraud]
@@ -243,3 +251,4 @@ services:
 
 volumes:
   pgdata:
+  mlruns:

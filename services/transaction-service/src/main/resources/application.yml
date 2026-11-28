@@ -48,3 +48,6 @@ novabank:
   account-service-url: ${ACCOUNT_SERVICE_URL:http://localhost:8083}
   ledger-service-url: ${LEDGER_SERVICE_URL:http://localhost:8085}
   fraud-service-url: ${FRAUD_SERVICE_URL:http://localhost:8086}
+fraud:
+  hold-threshold: ${FRAUD_HOLD_THRESHOLD:0.85}
+  fail-closed-amount-cap: ${FRAUD_FAIL_CLOSED_AMOUNT_CAP:100000}

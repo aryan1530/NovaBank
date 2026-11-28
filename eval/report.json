@@ -1,0 +1,282 @@
+{
+  "data": {
+    "source": "transactions.csv",
+    "range_start": "2026-07-01T00:48:54+00:00",
+    "range_end": "2026-09-30T23:57:39+00:00",
+    "split": "chronological 60/20/20",
+    "rows": 10000,
+    "fraud_rows": 296,
+    "split_rows": {
+      "train": 6000,
+      "validation": 2000,
+      "test": 2000
+    }
+  },
+  "git_sha": "a75e9f34139a45bf18d514614483d896cd3b2e22",
+  "config": {
+    "seed": 42,
+    "seeds": [
+      42,
+      73,
+      101,
+      137,
+      211
+    ],
+    "split": {
+      "train": 0.6,
+      "validation": 0.2,
+      "test": 0.2
+    },
+    "model": {
+      "n_estimators": 420,
+      "max_depth": 4,
+      "learning_rate": 0.045,
+      "min_child_weight": 2,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "reg_lambda": 2.0,
+      "eval_metric": "aucpr",
+      "n_jobs": 2
+    },
+    "cost": {
+      "false_negative_per_currency": 1.0,
+      "false_positive": 500.0
+    },
+    "evaluation": {
+      "bootstrap_samples": 1000,
+      "ece_bins": 10
+    },
+    "tracking": {
+      "experiment": "novabank-fraud",
+      "enabled": true
+    }
+  },
+  "seeds": [
+    42,
+    73,
+    101,
+    137,
+    211
+  ],
+  "threshold": 0.09336140006780624,
+  "validation_expected_cost": 77906.79000000001,
+  "summary": {
+    "pr_auc": 0.839797508453358,
+    "recall_at_5pct_fpr": 0.9076923076923077,
+    "value_weighted_recall": 0.9679730261575299,
+    "brier_score": 0.010983060385438862,
+    "ece": 0.007364544014504646,
+    "recall_at_cost_threshold": 0.8769230769230769
+  },
+  "per_seed": {
+    "pr_auc": {
+      "mean": 0.8132449905275239,
+      "std": 0.006136982623223857
+    },
+    "recall_at_5pct_fpr": {
+      "mean": 0.8861538461538462,
+      "std": 0.008426500884694894
+    },
+    "value_weighted_recall": {
+      "mean": 0.9688554035939185,
+      "std": 0.000964320670927763
+    },
+    "brier_score": {
+      "mean": 0.01110239225514219,
+      "std": 0.00011489213802073842
+    },
+    "ece": {
+      "mean": 0.007508920908393338,
+      "std": 0.0008075877941578746
+    },
+    "recall_at_cost_threshold": {
+      "mean": 0.8861538461538462,
+      "std": 0.008426500884694894
+    }
+  },
+  "per_seed_metrics": {
+    "42": {
+      "pr_auc": 0.8135655015246568,
+      "recall_at_5pct_fpr": 0.8923076923076924,
+      "value_weighted_recall": 0.9690107661591246,
+      "brier_score": 0.011031687055316226,
+      "ece": 0.006251510250032879,
+      "recall_at_cost_threshold": 0.8923076923076924
+    },
+    "73": {
+      "pr_auc": 0.8218267879570291,
+      "recall_at_5pct_fpr": 0.8923076923076924,
+      "value_weighted_recall": 0.9690107661591246,
+      "brier_score": 0.010944044342964938,
+      "ece": 0.008100530416704714,
+      "recall_at_cost_threshold": 0.8923076923076924
+    },
+    "101": {
+      "pr_auc": 0.8055040593321428,
+      "recall_at_5pct_fpr": 0.8769230769230769,
+      "value_weighted_recall": 0.9679730261575299,
+      "brier_score": 0.01113101549534039,
+      "ece": 0.007202449048869313,
+      "recall_at_cost_threshold": 0.8769230769230769
+    },
+    "137": {
+      "pr_auc": 0.8098091456865377,
+      "recall_at_5pct_fpr": 0.8923076923076924,
+      "value_weighted_recall": 0.9703094333362842,
+      "brier_score": 0.011232791378190044,
+      "ece": 0.007759338933043182,
+      "recall_at_cost_threshold": 0.8923076923076924
+    },
+    "211": {
+      "pr_auc": 0.8155194581372525,
+      "recall_at_5pct_fpr": 0.8769230769230769,
+      "value_weighted_recall": 0.9679730261575299,
+      "brier_score": 0.011172423003899347,
+      "ece": 0.008230775893316606,
+      "recall_at_cost_threshold": 0.8769230769230769
+    }
+  },
+  "baselines": {
+    "dummy_prior": {
+      "pr_auc": 0.0325,
+      "recall_at_5pct_fpr": 0.0,
+      "value_weighted_recall": 1.0,
+      "brier_score": 0.03153086111111112,
+      "ece": 0.009333333333333336,
+      "recall_at_cost_threshold": 1.0
+    },
+    "logistic_regression": {
+      "pr_auc": 0.6296758422150591,
+      "recall_at_5pct_fpr": 0.8615384615384616,
+      "value_weighted_recall": 0.9686310957534432,
+      "brier_score": 0.05238408219217118,
+      "ece": 0.10074897982491257,
+      "recall_at_cost_threshold": 0.8769230769230769
+    },
+    "amount_rule": {
+      "pr_auc": 0.178573000712188,
+      "recall_at_5pct_fpr": 0.27692307692307694,
+      "value_weighted_recall": 0.9842213396237226,
+      "brier_score": 0.030839850196235603,
+      "ece": 0.02611002308594491,
+      "recall_at_cost_threshold": 0.8153846153846154
+    }
+  },
+  "bootstrap_95_ci": {
+    "pr_auc": [
+      0.7632682470737182,
+      0.8983727017327126
+    ],
+    "recall_at_5pct_fpr": null,
+    "value_weighted_recall": null,
+    "brier_score": null,
+    "ece": null
+  },
+  "slices": {
+    "channel": {
+      "IMPS": {
+        "rows": 210,
+        "fraud_rows": 25,
+        "pr_auc": 0.764525407655225,
+        "recall_at_5pct_fpr": 0.84,
+        "value_weighted_recall": 0.9579428418948841,
+        "brier_score": 0.0480137913944757,
+        "ece": 0.04384275672380768,
+        "recall_at_cost_threshold": 0.84
+      },
+      "INTERNAL": {
+        "rows": 573,
+        "fraud_rows": 11,
+        "pr_auc": 0.9545454545454545,
+        "recall_at_5pct_fpr": 1.0,
+        "value_weighted_recall": 0.9878544179695863,
+        "brier_score": 0.003076349253786784,
+        "ece": 0.005138413218722839,
+        "recall_at_cost_threshold": 0.9090909090909091
+      },
+      "NEFT": {
+        "rows": 327,
+        "fraud_rows": 14,
+        "pr_auc": 0.9544172932330827,
+        "recall_at_5pct_fpr": 1.0,
+        "value_weighted_recall": 1.0,
+        "brier_score": 0.00891982446787922,
+        "ece": 0.01604616488006097,
+        "recall_at_cost_threshold": 1.0
+      },
+      "RTGS": {
+        "rows": 2,
+        "fraud_rows": 0
+      },
+      "UPI": {
+        "rows": 888,
+        "fraud_rows": 15,
+        "pr_auc": 0.7480812860456822,
+        "recall_at_5pct_fpr": 0.8,
+        "value_weighted_recall": 0.8062897969044834,
+        "brier_score": 0.007469292674459904,
+        "ece": 0.006538630817345079,
+        "recall_at_cost_threshold": 0.8
+      }
+    },
+    "amount_band": {
+      "high": {
+        "rows": 57,
+        "fraud_rows": 15,
+        "pr_auc": 0.899108669108669,
+        "recall_at_5pct_fpr": 0.5333333333333333,
+        "value_weighted_recall": 1.0,
+        "brier_score": 0.08607431332173246,
+        "ece": 0.08659231051671921,
+        "recall_at_cost_threshold": 1.0
+      },
+      "low": {
+        "rows": 1543,
+        "fraud_rows": 11,
+        "pr_auc": 0.6926892487087677,
+        "recall_at_5pct_fpr": 0.9090909090909091,
+        "value_weighted_recall": 0.7278570547969283,
+        "brier_score": 0.0035201414755629897,
+        "ece": 0.004446415303891243,
+        "recall_at_cost_threshold": 0.6363636363636364
+      },
+      "medium": {
+        "rows": 400,
+        "fraud_rows": 39,
+        "pr_auc": 0.8774016785693481,
+        "recall_at_5pct_fpr": 0.8974358974358975,
+        "value_weighted_recall": 0.8873515600531103,
+        "brier_score": 0.02907076653686321,
+        "ece": 0.023944352652761153,
+        "recall_at_cost_threshold": 0.8974358974358975
+      }
+    },
+    "hour_band": {
+      "day/evening": {
+        "rows": 1341,
+        "fraud_rows": 53,
+        "pr_auc": 0.8355651529965166,
+        "recall_at_5pct_fpr": 0.9056603773584906,
+        "value_weighted_recall": 0.9754787061386426,
+        "brier_score": 0.013181260129341793,
+        "ece": 0.008486543584383725,
+        "recall_at_cost_threshold": 0.8867924528301887
+      },
+      "late": {
+        "rows": 156,
+        "fraud_rows": 0
+      },
+      "overnight": {
+        "rows": 503,
+        "fraud_rows": 12,
+        "pr_auc": 0.8734591354272205,
+        "recall_at_5pct_fpr": 0.9166666666666666,
+        "value_weighted_recall": 0.9260163564012163,
+        "brier_score": 0.007744578549799873,
+        "ece": 0.009286591692903554,
+        "recall_at_cost_threshold": 0.8333333333333334
+      }
+    }
+  },
+  "tracking": "mlflow"
+}

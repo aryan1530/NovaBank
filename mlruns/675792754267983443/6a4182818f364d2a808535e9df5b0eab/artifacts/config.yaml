@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "seeds": [42, 73, 101, 137, 211],
+  "split": {"train": 0.60, "validation": 0.20, "test": 0.20},
+  "model": {
+    "n_estimators": 420,
+    "max_depth": 4,
+    "learning_rate": 0.045,
+    "min_child_weight": 2,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9,
+    "reg_lambda": 2.0,
+    "eval_metric": "aucpr",
+    "n_jobs": 2
+  },
+  "cost": {"false_negative_per_currency": 1.0, "false_positive": 500.0},
+  "evaluation": {"bootstrap_samples": 1000, "ece_bins": 10},
+  "tracking": {"experiment": "novabank-fraud", "enabled": true}
+}

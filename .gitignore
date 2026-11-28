@@ -15,6 +15,7 @@ __pycache__/
 *.pyc
 ml-fraud/models/*.json
 ml-fraud/models/*.ubj
+ml-fraud/models/*.joblib
 !ml-fraud/models/.gitkeep
 ml-fraud/training-data/*.csv
 .mvn/wrapper/maven-wrapper.jar

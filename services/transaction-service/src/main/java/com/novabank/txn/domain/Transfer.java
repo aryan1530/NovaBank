@@ -27,6 +27,8 @@ public class Transfer {
     private String channel;
     private String status;
     private String narration;
+    @Column(nullable = false)
+    private boolean international;
     @Column(name = "fraud_score", precision = 6, scale = 4)
     private BigDecimal fraudScore;
     @Column(name = "created_at")
@@ -52,6 +54,8 @@ public class Transfer {
     public void setStatus(String status) { this.status = status; }
     public String getNarration() { return narration; }
     public void setNarration(String narration) { this.narration = narration; }
+    public boolean isInternational() { return international; }
+    public void setInternational(boolean international) { this.international = international; }
     public BigDecimal getFraudScore() { return fraudScore; }
     public void setFraudScore(BigDecimal fraudScore) { this.fraudScore = fraudScore; }
     public Instant getCreatedAt() { return createdAt; }

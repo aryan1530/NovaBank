@@ -11,6 +11,9 @@ import com.novabank.txn.domain.Transfer;
 import com.novabank.txn.repo.OutboxEventRepository;
 import com.novabank.txn.repo.ScheduledPaymentRepository;
 import com.novabank.txn.repo.TransferRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,12 +30,17 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 @Service
 public class TransferService {
+    private static final Logger log = LoggerFactory.getLogger(TransferService.class);
+    static final List<String> FRAUD_FEATURES = List.of(
+            "amount", "hour", "frequency_1h", "new_payee", "channel", "international");
     private static final Set<String> CHANNELS = Set.of("NEFT", "IMPS", "RTGS", "UPI", "INTERNAL");
     private final TransferRepository transfers;
     private final ScheduledPaymentRepository scheduled;
@@ -44,13 +52,19 @@ public class TransferService {
     private final String ledgerUrl;
     private final String fraudUrl;
     private final String internalToken;
+    private final BigDecimal fraudHoldThreshold;
+    private final BigDecimal fraudFailClosedAmountCap;
+    private final MeterRegistry meterRegistry;
 
     public TransferService(TransferRepository transfers, ScheduledPaymentRepository scheduled, OutboxEventRepository outbox,
                            ObjectMapper mapper, StringRedisTemplate redis,
                            @Value("${novabank.account-service-url}") String accountUrl,
                            @Value("${novabank.ledger-service-url}") String ledgerUrl,
                            @Value("${novabank.fraud-service-url}") String fraudUrl,
-                           @Value("${novabank.internal-token}") String internalToken) {
+                           @Value("${novabank.internal-token}") String internalToken,
+                           @Value("${fraud.hold-threshold:0.85}") BigDecimal fraudHoldThreshold,
+                           @Value("${fraud.fail-closed-amount-cap:100000}") BigDecimal fraudFailClosedAmountCap,
+                           MeterRegistry meterRegistry) {
         this.transfers = transfers;
         this.scheduled = scheduled;
         this.outbox = outbox;
@@ -60,10 +74,18 @@ public class TransferService {
         this.ledgerUrl = ledgerUrl;
         this.fraudUrl = fraudUrl;
         this.internalToken = internalToken;
+        this.fraudHoldThreshold = fraudHoldThreshold;
+        this.fraudFailClosedAmountCap = fraudFailClosedAmountCap;
+        this.meterRegistry = meterRegistry;
     }
 
     public record TransferRequest(@NotNull Long debitAccountId, @NotNull Long creditAccountId,
-                                  @NotNull @Positive BigDecimal amount, String channel, String narration) {}
+                                  @NotNull @Positive BigDecimal amount, String channel, String narration,
+                                  boolean international) {
+        public TransferRequest(Long debitAccountId, Long creditAccountId, BigDecimal amount, String channel, String narration) {
+            this(debitAccountId, creditAccountId, amount, channel, narration, false);
+        }
+    }
     public record TransferView(Long id, String publicId, Long debitAccountId, Long creditAccountId, BigDecimal amount,
                                String channel, String status, String narration, BigDecimal fraudScore, Instant createdAt) {
         static TransferView of(Transfer t) {
@@ -83,7 +105,8 @@ public class TransferService {
             String channel = req.channel() == null ? "IMPS" : req.channel().toUpperCase();
             if (!t.getUserId().equals(userId) || !t.getDebitAccountId().equals(req.debitAccountId())
                     || !t.getCreditAccountId().equals(req.creditAccountId())
-                    || t.getAmount().compareTo(Money.normalize(req.amount())) != 0 || !t.getChannel().equals(channel)) {
+                    || t.getAmount().compareTo(Money.normalize(req.amount())) != 0 || !t.getChannel().equals(channel)
+                    || t.isInternational() != req.international()) {
                 throw new BusinessException(HttpStatus.CONFLICT, "IDEMPOTENCY_CONFLICT", "Idempotency key was already used for a different transfer");
             }
             return "PENDING".equals(t.getStatus()) ? continueExecution(t) : TransferView.of(t);
@@ -108,6 +131,7 @@ public class TransferService {
         t.setAmount(amount);
         t.setChannel(channel);
         t.setNarration(req.narration());
+        t.setInternational(req.international());
         t.setStatus("PENDING");
         transfers.save(t);
 
@@ -120,8 +144,14 @@ public class TransferService {
         String channel = t.getChannel();
 
         BigDecimal score = scoreFraud(t);
+        if (score == null) {
+            t.setStatus(fraudOutageStatus(amount));
+            enqueue(Topics.FRAUD_SCORED, Map.of("transferId", t.getId(), "status", t.getStatus(),
+                    "reason", "ML_UNAVAILABLE"));
+            return TransferView.of(t);
+        }
         t.setFraudScore(score);
-        if (score.compareTo(new BigDecimal("0.85")) >= 0) {
+        if (score.compareTo(fraudHoldThreshold) >= 0) {
             t.setStatus("HELD_FRAUD");
             enqueue(Topics.FRAUD_SCORED, Map.of("transferId", t.getId(), "score", score, "status", t.getStatus()));
             return TransferView.of(t);
@@ -167,21 +197,42 @@ public class TransferService {
                     t.getUserId(), t.getDebitAccountId(), now.minus(Duration.ofHours(1)));
             boolean newPayee = !transfers.existsByUserIdAndDebitAccountIdAndCreditAccountIdAndStatus(
                     t.getUserId(), t.getDebitAccountId(), t.getCreditAccountId(), "COMPLETED");
+            Map<String, Object> features = fraudFeaturePayload(t.getAmount(),
+                    now.atZone(ZoneId.of("Asia/Kolkata")).getHour(), Math.min(frequency, 100),
+                    newPayee ? 1 : 0, t.getChannel(), t.isInternational() ? 1 : 0);
+            features.put("userId", t.getUserId());
+            features.put("debitAccountId", t.getDebitAccountId());
             Map<?, ?> resp = rest().post().uri(fraudUrl + "/internal/score")
                     .header("X-Internal-Token", internalToken)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("amount", t.getAmount(), "channel", t.getChannel(), "userId", t.getUserId(),
-                            "debitAccountId", t.getDebitAccountId(), "hour", now.atZone(java.time.ZoneOffset.UTC).getHour(),
-                            "frequency_1h", Math.min(frequency, 100), "new_payee", newPayee ? 1 : 0, "international", 0))
+                    .body(features)
                     .retrieve()
                     .body(Map.class);
             if (resp != null && resp.get("score") != null) {
                 return new BigDecimal(resp.get("score").toString());
             }
-        } catch (Exception ignored) {
-            // fail-open with conservative local heuristic if ML is down
+            throw new RestClientException("Fraud service returned no score");
+        } catch (RestClientException ex) {
+            log.warn("Fraud model unavailable for transfer {}; sending it for review", t.getId(), ex);
+            meterRegistry.counter("novabank.fraud.ml.failures").increment();
+            return null;
         }
-        return t.getAmount().compareTo(new BigDecimal("200000")) > 0 ? new BigDecimal("0.70") : new BigDecimal("0.12");
+    }
+
+    String fraudOutageStatus(BigDecimal amount) {
+        return amount.compareTo(fraudFailClosedAmountCap) > 0 ? "HELD_FRAUD" : "REVIEW";
+    }
+
+    static Map<String, Object> fraudFeaturePayload(BigDecimal amount, int hour, long frequency,
+                                                    int newPayee, String channel, int international) {
+        Map<String, Object> features = new LinkedHashMap<>();
+        features.put("amount", amount);
+        features.put("hour", hour);
+        features.put("frequency_1h", frequency);
+        features.put("new_payee", newPayee);
+        features.put("channel", channel);
+        features.put("international", international);
+        return features;
     }
 
     private RestClient rest() {

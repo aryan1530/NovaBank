@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
           cache: maven
       - run: mvn --batch-mode clean verify
   angular:
@@ -36,4 +36,32 @@ jobs:
           python-version: '3.11'
       - run: pip install -r ml-fraud/requirements.txt
       - run: python ml-fraud/train.py
-      - run: python -m unittest discover -s ml-fraud -p "test_*.py"
+      - run: python eval/check_gate.py
+      - run: python -m pytest --cov=app --cov=train --cov=run_eval --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fraud-evaluation-report
+          path: |
+            eval/report.json
+            eval/report.md
+            coverage.xml
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
