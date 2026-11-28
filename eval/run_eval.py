@@ -189,7 +189,8 @@ def run(input_path: Path, config_path: Path, output_dir: Path):
     model_dir.mkdir(parents=True, exist_ok=True)
     mlflow = load_mlflow() if config.get("tracking", {}).get("enabled", True) else None
     if mlflow:
-        mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", str((ROOT / "mlruns").resolve())))
+        default_tracking_uri = f"sqlite:///{(ROOT / 'mlflow.db').as_posix()}"
+        mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", default_tracking_uri))
         mlflow.set_experiment(config["tracking"].get("experiment", "novabank-fraud"))
     git_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, capture_output=True).stdout.strip() or "unknown"
     for seed in seeds:

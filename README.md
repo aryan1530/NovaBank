@@ -104,7 +104,7 @@ docker compose config --quiet
 docker compose up --build
 ```
 
-Run model evaluation and tests with `python eval/run_eval.py` and `python -m pytest --cov=app --cov=train --cov=run_eval`. MLflow's local UI is `mlflow ui --backend-store-uri .\mlruns`. Build and start the full stack with `docker compose up --build`; the MLflow run store persists in the `mlruns` volume.
+Run model evaluation and tests with `python eval/run_eval.py` and `python -m pytest --cov=app --cov=train --cov=run_eval`. MLflow uses a local SQLite tracking database (`mlflow.db`) and stores artifacts under `mlartifacts/`; start its UI with `mlflow ui --backend-store-uri sqlite:///mlflow.db`. Build and start the full stack with `docker compose up --build`; the MLflow tracking database and artifacts persist in the `mlruns` volume.
 
 ### k6 scenarios
 

@@ -69,7 +69,7 @@ services:
     ports: ["8090:8090"]
     environment:
       PORT: 8090
-      MLFLOW_TRACKING_URI: file:/app/mlruns
+      MLFLOW_TRACKING_URI: sqlite:////app/mlruns/mlflow.db
     volumes:
       - mlruns:/app/mlruns
 
